@@ -1,0 +1,290 @@
+version: 1
+root: ..
+db_config: config/mysql.yaml
+prediction_jobs_table: momentum_prediction_jobs
+service:
+  timezone: Asia/Jerusalem
+  default_poll_seconds: 1
+  max_workers: 2
+  log_retention_days: 30
+paths:
+  models: shared/models
+  runtime_state: shared/runtime_state
+  logs: logs
+  reports: reports/two_projects
+  training_cache: shared/training_cache
+tables:
+  outliers: momentum_outliers
+  predictions: momentum_predictions
+securities:
+- security: '00000001'
+  enabled: true
+  initial_model: null
+  history_days: 3
+  max_source_rows: 2000000
+  overlap_seconds: 300
+  full_refresh_seconds: 900
+  trading:
+    open: '10:20'
+    close: '17:00'
+    friday_close: '13:25'
+    close_delay_minutes: 15
+    excluded_dates: []
+    allow_model_open_time_change: true
+    allow_model_history_window_change: true
+    poll_seconds: 1
+    prediction_delay_minutes: 2
+  training:
+    start_date: '2025-12-08'
+    end_date: '2026-12-07'
+    mode: auto
+    allow_during_market: false
+    min_training_rows: 100
+    warmup_days: 21
+    allow_partial_history: true
+    override_label_start: null
+    override_label_end: null
+  sources:
+    books:
+      table: recorder_securities_log
+      security_column: security_number
+      security_format: unpadded
+      time_column: update_time
+      id_column: id
+      aliases: {}
+      csv_files: []
+      csv_time_column: update_time
+      fill_missing_from_sql: true
+      identity_mode: snapshot
+      timestamp_verified: true
+    deals:
+      table: recorder_trades_log
+      security_column: security
+      security_format: padded
+      time_column: time
+      id_column: id
+      aliases: {}
+      source: sql
+  features:
+  - pct_change_p_t_plus_2_vs_p_t_minus_2
+  - z_score_L
+  rf:
+    target: Y_hat_at_p_t_plus_2
+    forward_minutes: 2
+    target_tolerance_minutes: 1
+    n_estimators: 1500
+    criterion: entropy
+    class_weight:
+      -2: 8.0
+      0: 1.0
+      2: 8.0
+    n_jobs: 4
+    random_state: 42
+  calculations:
+    trading_session:
+      book_status: A
+      book_phase: T
+      book_after: '10:10'
+      rule_change_date: '2026-01-01'
+      before_weekdays:
+      - 6
+      - 0
+      - 1
+      - 2
+      - 3
+      before_start: '10:20'
+      before_end: '17:00'
+      after_weekdays:
+      - 0
+      - 1
+      - 2
+      - 3
+      after_start: '10:20'
+      after_end: '17:00'
+      friday_start: '10:20'
+      friday_end: '13:30'
+    stage:
+      history_mode: rolling_trading
+      rolling_minutes: 120
+      prediction_day_start: '10:10'
+      interval_amounts:
+      - 50000
+      - 100000
+      - 160000
+      - 200000
+      distance_quantile: 0.02
+      distance_hat_quantile: 0.25
+      priority:
+      - W
+      - B
+      - A
+      - N
+      match_by_security_legacy: false
+      filter_ready_legacy: false
+      look_forward_last_deal_legacy: true
+    minute:
+      rolling_vwap_rows: 60
+      rolling_vwap_min_periods: 60
+      z_score_mode: legacy_full_dataset
+      trade_order: time_then_id
+    offline_y:
+      min_periods: 25
+      max_periods: 100
+      alpha: 0.05
+      min_abs_tau: 0.35
+      min_abs_change_pct: 0.3
+      top_n_windows: 10
+      adjust_end_to_extreme: true
+      min_adjusted_window_points: 15
+    outliers:
+      rolling_window: 2h
+      closed: left
+      volume_quantile: 0.95
+      movement_quantiles:
+      - 0.01
+      - 0.99
+      z_low: -2
+      z_high: 2
+      lookback_minutes: 3
+      lookforward_minutes: 3
+      ignore_current_minute: true
+      stage_dummy_confirmation: false
+      min_rows_per_date: 20
+      price_offset_minutes: 2
+      price_tolerance_minutes: 1
+- security: 00000001**
+  enabled: true
+  initial_model: null
+  history_days: 3
+  max_source_rows: 2000000
+  overlap_seconds: 300
+  full_refresh_seconds: 900
+  trading:
+    open: '10:20'
+    close: '17:00'
+    friday_close: '13:25'
+    close_delay_minutes: 15
+    excluded_dates: []
+    allow_model_open_time_change: true
+    allow_model_history_window_change: true
+    poll_seconds: 1
+    prediction_delay_minutes: 0
+  training:
+    start_date: '2025-12-08'
+    end_date: '2026-12-07'
+    mode: auto
+    allow_during_market: false
+    min_training_rows: 100
+    warmup_days: 21
+    allow_partial_history: true
+    override_label_start: null
+    override_label_end: null
+  sources:
+    books:
+      table: recorder_securities_log
+      security_column: security_number
+      security_format: unpadded
+      time_column: update_time
+      id_column: id
+      aliases: {}
+      csv_files: []
+      csv_time_column: update_time
+      fill_missing_from_sql: true
+      identity_mode: snapshot
+      timestamp_verified: true
+    deals:
+      table: recorder_trades_log
+      security_column: security
+      security_format: padded
+      time_column: time
+      id_column: id
+      aliases: {}
+      source: sql
+  features:
+  - pct_change_p_t_vs_p_t_minus_2
+  - dummy_A
+  rf:
+    target: Y_hat
+    forward_minutes: 2
+    target_tolerance_minutes: 1
+    n_estimators: 1500
+    criterion: entropy
+    class_weight:
+      -2: 8.0
+      0: 1.0
+      2: 8.0
+    n_jobs: 4
+    random_state: 42
+  calculations:
+    trading_session:
+      book_status: A
+      book_phase: T
+      book_after: '10:10'
+      rule_change_date: '2026-01-01'
+      before_weekdays:
+      - 6
+      - 0
+      - 1
+      - 2
+      - 3
+      before_start: '10:20'
+      before_end: '17:00'
+      after_weekdays:
+      - 0
+      - 1
+      - 2
+      - 3
+      after_start: '10:20'
+      after_end: '17:00'
+      friday_start: '10:20'
+      friday_end: '13:30'
+    stage:
+      history_mode: rolling_trading
+      rolling_minutes: 120
+      prediction_day_start: '10:10'
+      interval_amounts:
+      - 50000
+      - 100000
+      - 160000
+      - 200000
+      distance_quantile: 0.02
+      distance_hat_quantile: 0.25
+      priority:
+      - W
+      - B
+      - A
+      - N
+      match_by_security_legacy: false
+      filter_ready_legacy: false
+      look_forward_last_deal_legacy: true
+    minute:
+      rolling_vwap_rows: 60
+      rolling_vwap_min_periods: 60
+      z_score_mode: legacy_full_dataset
+      trade_order: time_then_id
+    offline_y:
+      min_periods: 25
+      max_periods: 100
+      alpha: 0.05
+      min_abs_tau: 0.35
+      min_abs_change_pct: 0.3
+      top_n_windows: 10
+      adjust_end_to_extreme: true
+      min_adjusted_window_points: 15
+    outliers:
+      rolling_window: 2h
+      closed: left
+      volume_quantile: 0.95
+      movement_quantiles:
+      - 0.01
+      - 0.99
+      z_low: -2
+      z_high: 2
+      lookback_minutes: 3
+      lookforward_minutes: 3
+      ignore_current_minute: true
+      stage_dummy_confirmation: false
+      min_rows_per_date: 20
+      price_offset_minutes: 2
+      price_tolerance_minutes: 1
+  source_security: '00000001'

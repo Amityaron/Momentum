@@ -1,0 +1,99 @@
+security: '00662577'
+paths:
+  books: data/input/books/Book00662577_01_26_28_26.csv
+  deals: data/input/deals/deals00662577_26_3_25_Vs_26_3_26.csv
+  reference_stage: data/reference/historical/df_Stage_Book00662577.csv
+  reference_minute: data/reference/historical/minute_full_with_y_adjusted_with_stage_time00662577.csv
+  reference_outliers: data/reference/historical/outliers00662577.csv
+  output: reports/test_artifacts/output
+  debug: reports/test_artifacts/debug
+  reports: reports/test_artifacts/reports
+  logs: reports/test_artifacts/logs
+processing:
+  start: null
+  end: null
+  timezone: Asia/Jerusalem
+  require_full_coverage: true
+reader:
+  duplicate_policy: error
+  invalid_required_value_policy: error
+  category_missing_policy: preserve_and_warn
+  timestamp_column: created_at
+trading_session:
+  book_status: A
+  book_phase: T
+  book_after: '10:10'
+  rule_change_date: '2026-01-01'
+  before_weekdays:
+  - 6
+  - 0
+  - 1
+  - 2
+  - 3
+  before_start: '10:20'
+  before_end: '17:00'
+  after_weekdays:
+  - 0
+  - 1
+  - 2
+  - 3
+  after_start: '10:20'
+  after_end: '17:00'
+  friday_start: '10:20'
+  friday_end: '13:30'
+stage:
+  historical_days: 3
+  prediction_hours: 2
+  prediction_day_start: '10:10'
+  interval_amounts:
+  - 50000
+  - 100000
+  - 160000
+  - 200000
+  distance_quantile: 0.02
+  distance_hat_quantile: 0.25
+  priority:
+  - W
+  - B
+  - A
+  - N
+  match_by_security_legacy: false
+  filter_ready_legacy: false
+  look_forward_last_deal_legacy: true
+minute:
+  rolling_vwap_rows: 60
+  rolling_vwap_min_periods: 60
+  z_score_mode: legacy_full_dataset
+offline_y:
+  min_periods: 25
+  max_periods: 100
+  alpha: 0.05
+  min_abs_tau: 0.35
+  min_abs_change_pct: 0.3
+  top_n_windows: 10
+  adjust_end_to_extreme: true
+  min_adjusted_window_points: 15
+outliers:
+  rolling_window: 2h
+  closed: left
+  volume_quantile: 0.95
+  movement_quantiles:
+  - 0.01
+  - 0.99
+  z_low: -2
+  z_high: 2
+  lookback_minutes: 3
+  lookforward_minutes: 3
+  ignore_current_minute: true
+  stage_dummy_confirmation: false
+  min_rows_per_date: 100
+  price_offset_minutes: 2
+  price_tolerance_minutes: 1
+comparison:
+  absolute_tolerance: 1.0e-08
+  relative_tolerance: 1.0e-06
+  equal_nan: true
+  tolerances_approved: false
+debug:
+  enabled: false
+  max_rows_per_export: 10000

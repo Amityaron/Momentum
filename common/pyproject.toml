@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "momentum-common"
+version = "1.0.0"
+requires-python = ">=3.11"
+dependencies = ["momentum-production[rf,mysql,excel]"]
+
+[tool.setuptools.packages.find]
+include = ["momentum_common*"]

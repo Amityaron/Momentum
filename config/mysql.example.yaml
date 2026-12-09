@@ -1,0 +1,10 @@
+host: mysql.example.invalid
+port: 3306
+user: momentum_app
+database: momentum_demo
+password_env: MOMENTUM_MYSQL_PASSWORD
+connect_timeout: 10
+read_timeout: 30
+write_timeout: 30
+ssl_ca: null
+table: momentum_outliers

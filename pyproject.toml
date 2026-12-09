@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "momentum-production"
+version = "0.0.1"
+description = "Shared Momentum calculation engine"
+requires-python = ">=3.11"
+dependencies = ["pandas>=2.2,<4", "numpy>=1.26,<3", "scipy>=1.16.3,<2", "PyYAML>=6,<7"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10"]
+rf = ["scikit-learn>=1.8,<2", "joblib>=1.5,<2"]
+mysql = ["PyMySQL[rsa]>=1.1,<2"]
+excel = ["openpyxl>=3.1,<4"]
+
+[tool.setuptools.packages.find]
+include = ["production*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = ["regression: requires approved reference data", "causal: checks information availability"]

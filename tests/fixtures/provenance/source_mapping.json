@@ -1,0 +1,17 @@
+[
+  {
+    "source": "Book Stage.py",
+    "copy": "legacy\\Book_Stage_original.py",
+    "sha256": "3299a0925bec3dd6bd674e723e1fafe410e0b4bcc52128a1a96f389e079f00a4"
+  },
+  {
+    "source": "GenerateYwithBooks.py",
+    "copy": "legacy\\GenerateYwithBooks_original.py",
+    "sha256": "588fd2b4139b07e9a9e3db842a3ca5bc16cc64d49e14090499991e359a963dd1"
+  },
+  {
+    "source": "outliers.py",
+    "copy": "legacy\\outliers_original.py",
+    "sha256": "1eba330a5fff9745495f0a6619dc285d4188463724a081d1401b980429521b14"
+  }
+]

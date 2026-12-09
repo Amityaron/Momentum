@@ -1,0 +1,57 @@
+security: '00662577'
+db_config: config/mysql.yaml
+calculation_config: tests/fixtures/config/settings.yaml
+model_root: reports/test_artifacts/models
+initial_model: null
+tables:
+  outliers: momentum_outliers
+  predictions: momentum_predictions
+sources:
+  books:
+    table: recorder_securities_log
+    security_column: security_number
+    security_format: unpadded
+    time_column: update_time
+    id_column: id
+    aliases: {}
+  deals:
+    table: recorder_trades_log
+    security_column: security
+    security_format: padded
+    time_column: time
+    id_column: id
+    aliases: {}
+schedule:
+  timezone: Asia/Jerusalem
+  open: '10:20'
+  close: '17:20'
+  friday_close: '15:00'
+  close_delay_minutes: 15
+  excluded_dates: []
+poll_seconds: 30
+history_days: 14
+max_source_rows: 2000000
+settle_seconds: 120
+training_years: 1
+min_training_rows: 10
+rf:
+  features:
+  - diff1
+  - vwap_slope1
+  - Stage_time_B
+  - dummy_A
+  target: Y_hat_at_p_t_plus_2
+  forward_minutes: 2
+  target_tolerance_minutes: 1
+  n_estimators: 1500
+  criterion: entropy
+  class_weight:
+    -2: 8.0
+    0: 1.0
+    2: 8.0
+  n_jobs: 4
+  random_state: 42
+prediction_delay_minutes: 0
+outlier_metadata_storage: state
+state_backend: excel
+state_file: reports/test_artifacts/runtime_state/00662577.xlsx

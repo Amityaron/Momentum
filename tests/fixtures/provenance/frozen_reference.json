@@ -1,0 +1,6 @@
+{
+  "source": "outliers00662577.csv",
+  "copy": "data\\reference\\outliers00662577_frozen.csv",
+  "sha256": "182d381fe6f838181c41e6d32a1b419c825059c5a6483aa499d6416a3a4ecda4",
+  "approved_for_training": false
+}
