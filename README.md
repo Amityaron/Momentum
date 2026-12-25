@@ -56,11 +56,9 @@ The Mann–Kendall test is a non-parametric statistical test for detecting incre
 
 For an ordered price sequence $P_1,\ldots,P_n$, the test compares earlier and later observations:
 
-
 $$
 S_{MK}=\sum_{i<j}\mathrm{sign}(P_j-P_i)
 $$
-
 
 Kendall's $\tau$ measures the direction and consistency of the trend, while the p-value measures evidence against the null hypothesis of no monotonic trend.
 
