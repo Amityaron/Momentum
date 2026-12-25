@@ -58,7 +58,7 @@ For an ordered price sequence $P_1,\ldots,P_n$, the test compares earlier and la
 
 
 $$
-S_{MK}=\sum_{i<j}\operatorname{sign}(P_j-P_i)
+S_{MK}=\sum_{i<j}\mathrm{sign}(P_j-P_i)
 $$
 
 
