@@ -56,10 +56,9 @@ The Mann–Kendall test is a non-parametric statistical test for detecting incre
 
 For an ordered price sequence $P_1,\ldots,P_n$, the test compares earlier and later observations:
 
-$$
-S_{MK}=\sum_{i<j}\mathrm{sign}(P_j-P_i)
-$$
-
+```math
+S_{MK}=\sum_{i=1}^{n-1}\sum_{j=i+1}^{n}\mathrm{sign}(P_j-P_i)
+```
 Kendall's $\tau$ measures the direction and consistency of the trend, while the p-value measures evidence against the null hypothesis of no monotonic trend.
 
 In the research pipeline, the test is applied to one-minute VWAP windows. The reference configuration searches windows of 25–100 observations, requires a p-value below 0.05, an absolute Kendall's tau of at least 0.35 and an absolute VWAP change of at least 0.3%, with matching trend and return directions. Selected non-overlapping windows identify the main intraday trends.
